@@ -138,7 +138,7 @@ function buildCarousel(sec, idx){
     <div class="wheel">${list.map((it, i) => `
       <div class="item" data-i="${i}" style="--a:${i * STEP}deg">
         <button class="card" type="button" tabindex="-1" aria-label="${it.name}">
-          <img src="img/${it.img}.webp" alt="${it.name}" ${i < 3 || i > list.length - 3 ? '' : 'loading="lazy"'} decoding="async">
+          <img src="img/${it.img}.webp" alt="${it.name}" decoding="async">
         </button>
       </div>`).join('')}
     </div>
@@ -194,14 +194,17 @@ function buildCarousel(sec, idx){
     let cw, ch;
     if(land){ cw = mobile ? 256 : 380; ch = Math.round(cw / 1.5); }
     else { cw = mobile ? 178 : 240; ch = Math.round(cw * 1.25); }
-    if(h < 700){ const k = Math.max(0.78, h / 760); cw = Math.round(cw * k); ch = Math.round(ch * k); }
     const head = el.querySelector('.panel-head');
     // Đặt thẻ + phần chữ vào giữa khoảng trống còn lại dưới tiêu đề
     const headBottom = head.offsetTop + head.offsetHeight;
     const infoH = info.offsetHeight || 170;
-    const block = ch + (mobile ? 18 : 26) + infoH;
+    const gapTop = mobile ? 16 : 20, gapInfo = mobile ? 14 : 18, gapBottom = 34;
+    // Màn hình thấp (iPad / máy tính bảng xoay ngang): thu nhỏ thẻ cho vừa chiều cao
+    const room = h - headBottom - gapTop - gapInfo - infoH - gapBottom;
+    if(ch > room){ const k = Math.max(0.5, room / ch); cw = Math.round(cw * k); ch = Math.round(ch * k); }
+    const block = ch + gapInfo + infoH;
     const free = h - headBottom - block - 30;
-    const cy0 = headBottom + Math.max(mobile ? 20 : 28, free * 0.45) + ch / 2;
+    const cy0 = headBottom + Math.max(gapTop, free * 0.45) + ch / 2;
     const R = mobile ? (land ? 360 : 330) : Math.min(Math.max(w * (land ? 0.42 : 0.36), land ? 480 : 440), land ? 680 : 600);
     const cy = cy0 + R;
     const Ra = R - ch * 0.22;
@@ -224,7 +227,7 @@ function buildCarousel(sec, idx){
     tp.setAttribute('textLength', Math.floor(circ - 2));
     tp.setAttribute('lengthAdjust', 'spacing');
     ring.querySelector('text').setAttribute('font-size', fs);
-    info.style.top = (cy0 + ch / 2 + (mobile ? 18 : 26)) + 'px';
+    info.style.top = (cy0 + ch / 2 + gapInfo) + 'px';
     el.querySelectorAll('.nav-arrow').forEach(b => b.style.top = (cy0 - 23) + 'px');
   }
 

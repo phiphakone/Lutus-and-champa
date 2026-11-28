@@ -114,3 +114,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .info-price small{font-weight:500;font-size:13px;opacity:.7;color:var(--arch-ink)}
 body[data-section="lien-he"] .dots button{background:rgba(255,255,255,.3)}
 body[data-section="lien-he"] .dots button[aria-current="true"]{background:#fff}
+
+/* Máy tính bảng / laptop xoay ngang, màn hình thấp: tiêu đề gọn lại để còn chỗ cho sản phẩm */
+@media (min-width:700px) and (max-height:900px){
+  .panel-head{padding-top:calc(58px + env(safe-area-inset-top))}
+  .panel .title{font-size:clamp(28px,6.4vh,52px);margin:4px 0 6px}
+  .lead{font-size:14px}
+  .info-actions{margin-top:9px}
+  .info-price{margin-top:6px}
+}
