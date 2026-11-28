@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .dots button[aria-current="true"]{height:26px;border-radius:9px;background:var(--ink)}
 
 /* ---------- Panels ---------- */
-.panel{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;
+.panel{position:relative;height:100vh;height:var(--app-h,100vh);min-height:420px;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;
   background:var(--bg,var(--cream))}
 .panel-head{position:relative;z-index:3;text-align:center;padding:calc(72px + env(safe-area-inset-top)) 22px 0;max-width:720px;margin:0 auto}
 .eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--arch)}
@@ -123,3 +123,10 @@ body[data-section="lien-he"] .dots button[aria-current="true"]{background:#fff}
   .info-actions{margin-top:9px}
   .info-price{margin-top:6px}
 }
+
+/* Không đủ chỗ: tiêu đề gọn hơn, ẩn dòng mô tả */
+.panel.is-tight .panel-head{padding-top:calc(56px + env(safe-area-inset-top))}
+.panel.is-tight .title{font-size:clamp(24px,5.6vh,40px)}
+.panel.is-tight .lead{font-size:13px;max-width:640px}
+.panel.is-tighter .lead{display:none}
+.panel.is-tighter .eyebrow{font-size:11px}

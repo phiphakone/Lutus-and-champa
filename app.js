@@ -1,4 +1,7 @@
 if('scrollRestoration' in history) history.scrollRestoration = 'manual';
+// Chiều cao thật của khung nhìn — dùng thay cho 100vh/svh vì trình duyệt máy tính bảng tính sai khi ẩn thanh công cụ
+function setAppHeight(){ document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px'); }
+setAppHeight();
 /* Lotus & Champa — trang băng chuyền sản phẩm, tự chạy và tự xuống từng phần.
    Chỉnh tốc độ ở 3 dòng dưới đây. */
 const ROTATE_MS = 2200;        // mỗi bao lâu xoay sang sản phẩm kế tiếp
@@ -195,13 +198,17 @@ function buildCarousel(sec, idx){
     if(land){ cw = mobile ? 256 : 380; ch = Math.round(cw / 1.5); }
     else { cw = mobile ? 178 : 240; ch = Math.round(cw * 1.25); }
     const head = el.querySelector('.panel-head');
+    const gapTop = mobile ? 16 : 20, gapInfo = mobile ? 14 : 18, gapBottom = 30;
+    // Màn hình thấp (máy tính bảng xoay ngang): nếu thẻ phải thu quá nhỏ thì gọn tiêu đề lại (ẩn dòng mô tả)
+    const roomFor = () => h - (head.offsetTop + head.offsetHeight) - gapTop - gapInfo - (info.offsetHeight || 170) - gapBottom;
+    el.classList.remove('is-tight', 'is-tighter');
+    if(roomFor() < ch * 0.8) el.classList.add('is-tight');
+    if(roomFor() < ch * 0.6) el.classList.add('is-tighter');
     // Đặt thẻ + phần chữ vào giữa khoảng trống còn lại dưới tiêu đề
     const headBottom = head.offsetTop + head.offsetHeight;
     const infoH = info.offsetHeight || 170;
-    const gapTop = mobile ? 16 : 20, gapInfo = mobile ? 14 : 18, gapBottom = 34;
-    // Màn hình thấp (iPad / máy tính bảng xoay ngang): thu nhỏ thẻ cho vừa chiều cao
-    const room = h - headBottom - gapTop - gapInfo - infoH - gapBottom;
-    if(ch > room){ const k = Math.max(0.5, room / ch); cw = Math.round(cw * k); ch = Math.round(ch * k); }
+    const room = roomFor();
+    if(ch > room){ const k = Math.max(0.42, room / ch); cw = Math.round(cw * k); ch = Math.round(ch * k); }
     const block = ch + gapInfo + infoH;
     const free = h - headBottom - block - 30;
     const cy0 = headBottom + Math.max(gapTop, free * 0.45) + ch / 2;
@@ -360,5 +367,22 @@ panels.forEach(p => io.observe(p.el));
 
 document.addEventListener('visibilitychange', () => { if(document.hidden) clearTimers(); else schedule(); });
 
-let rz;
-window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => panels.forEach(p => p.layout()), 150); });
+let rz, lastH = window.innerHeight, lastW = window.innerWidth;
+function onResize(){
+  clearTimeout(rz);
+  rz = setTimeout(() => {
+    if(window.innerHeight === lastH && window.innerWidth === lastW) return;
+    lastH = window.innerHeight; lastW = window.innerWidth;
+    setAppHeight();
+    panels.forEach(p => p.layout());
+    // giữ đúng phần đang xem sau khi đổi kích thước / xoay máy
+    document.documentElement.style.scrollBehavior = 'auto';
+    window.scrollTo(0, panels[current].el.offsetTop);
+    document.documentElement.style.scrollBehavior = '';
+  }, 150);
+}
+window.addEventListener('resize', onResize);
+window.visualViewport && window.visualViewport.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', onResize);
+// Phông chữ tải xong thì tiêu đề đổi kích thước — đo lại
+document.fonts && document.fonts.ready.then(() => panels.forEach(p => p.layout()));
